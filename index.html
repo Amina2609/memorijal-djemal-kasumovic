@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="bs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>3. Memorijal Đemal Kasumović · Ultramaraton 6 sati · Mostar</title>
+  <meta name="description" content="Treći Memorijal Đemal Kasumović, ultramaraton 6 sati na atletskoj stazi Univerziteta „Džemal Bijedić“ u Mostaru. Subota, 6. 2. 2027. u 10:00. Prijava besplatna, 100 mjesta.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="3. Memorijal Đemal Kasumović · Ultramaraton 6 sati">
+  <meta property="og:description" content="Mostar · Subota, 6. 2. 2027. · 10:00 · Prijava besplatna · 100 mjesta">
+  <meta property="og:image" content="img/og-image.jpg">
+  <meta name="theme-color" content="#0a1a4a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230a1a4a'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='900' font-style='italic' font-size='30' text-anchor='middle' fill='%23ffd200'%3E6h%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800;1,900&family=Barlow:wght@400;500;600;700&family=Doto:wght@800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="#top" class="logo" aria-label="Na vrh stranice">
+      <span class="logo-mark">6h</span>
+      <span class="logo-text"><small>3. memorijal</small>Đemal Kasumović</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Otvori meni" aria-expanded="false" aria-controls="nav-links"><span></span><span></span></button>
+    <nav class="nav-links" id="nav-links">
+      <a href="#utrka">Utrka</a>
+      <a href="#djemo">Đemo</a>
+      <a href="#info">Informacije</a>
+      <a href="#lista">Startna lista</a>
+      <a href="#pitanja">Pitanja</a>
+      <a href="#prijava" class="btn btn-sm">Prijavi se</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">3. memorijal <span>·</span> Mostar</p>
+        <h1 class="hero-title">Đemal<br>Kasumović</h1>
+        <p class="hero-tag"><span>Ultramaraton</span><b>6 sati</b></p>
+        <p class="hero-date">Subota, 6. februar 2027.</p>
+        <p class="hero-where">Start u 10:00 · atletska staza Univerziteta „Džemal Bijedić“</p>
+        <div class="hero-cta">
+          <a href="#prijava" class="btn btn-lg">Prijavi se besplatno</a>
+          <p class="hero-spots"><b data-left>100</b> od 100 mjesta slobodno</p>
+        </div>
+      </div>
+
+      <div class="hero-bib">
+        <div class="bib" aria-label="Primjer startnog broja">
+          <i class="pin"></i><i class="pin"></i><i class="pin"></i><i class="pin"></i>
+          <div class="bib-head">
+            <small>3. memorijal</small>
+            <strong>Đemal Kasumović</strong>
+            <span>Ultramaraton <em>6 sati</em></span>
+          </div>
+          <div class="bib-num" data-bib-num>001</div>
+          <div class="bib-name">Tvoj broj te čeka</div>
+          <div class="bib-chip"><span></span>Za sugrađanina i velikog prijatelja</div>
+        </div>
+      </div>
+    </div>
+    <div class="lanes" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+  </section>
+
+  <!-- ============ SEMAFOR ============ -->
+  <section class="board-band" aria-label="Odbrojavanje do starta">
+    <div class="wrap">
+      <div class="board">
+        <div class="board-cell board-main">
+          <span class="board-label">Do starta</span>
+          <div class="led led-cd" id="countdown">
+            <div><b data-cd="d">00</b><span>dana</span></div>
+            <div><b data-cd="h">00</b><span>sati</span></div>
+            <div><b data-cd="m">00</b><span>min</span></div>
+            <div><b data-cd="s">00</b><span>sek</span></div>
+          </div>
+        </div>
+        <div class="board-cell">
+          <span class="board-label">Prijavljeno</span>
+          <div class="led led-sm"><b data-count>000</b><i>/</i><b>100</b></div>
+          <div class="meter" aria-hidden="true"><i data-meter></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ UTRKA ============ -->
+  <section class="section" id="utrka">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Format</p>
+        <h2 class="h2">Šest sati, jedna staza,<br>koliko god možeš.</h2>
+      </div>
+
+      <div class="clock" aria-label="Tok dana">
+        <div class="clock-axis">
+          <span class="span span-pick" style="--a:5.56%;--b:16.67%">Brojevi</span>
+          <span class="span span-race" style="--a:22.22%;--b:88.89%"><em>6 sati trčanja</em></span>
+          <span class="span span-end" style="--a:94.44%;--b:3%"></span>
+          <div class="ticks"><i>08</i><i>09</i><i>10</i><i>11</i><i>12</i><i>13</i><i>14</i><i>15</i><i>16</i><i>17</i></div>
+        </div>
+        <ol class="clock-list">
+          <li><time>08:30–09:30</time>Preuzimanje startnih brojeva</li>
+          <li><time>09:45</time>Brifing trkača</li>
+          <li class="hl"><time>10:00</time>Start</li>
+          <li class="hl"><time>16:00</time>Kraj utrke</li>
+          <li><time>16:30</time>Proglašenje pobjednika</li>
+        </ol>
+      </div>
+
+      <div class="facts">
+        <div class="fact">
+          <h3>Pobjeđuje najviše kilometara</h3>
+          <p>Trči se 6 sati po atletskoj stazi. Čip broji svaki krug. Možeš trčati, hodati i odmarati, a tempo biraš sam.</p>
+        </div>
+        <div class="fact">
+          <h3>Kotizacija 0 KM</h3>
+          <p>Učešće je besplatno. U startnom paketu su startni broj s čipom, medalja i okrepa tokom cijele utrke.</p>
+        </div>
+        <div class="fact">
+          <h3>Samo 100 mjesta</h3>
+          <p>Prijave su otvorene od 1. decembra do popune. Kad se mjesta popune, nove prijave idu na listu čekanja.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOTO ============ -->
+  <section class="photos" aria-label="Fotografije s 2. memorijala">
+    <div class="wrap photos-head">
+      <p class="kicker kicker-y">2. memorijal · 7. februar 2026.</p>
+      <div class="photos-nav">
+        <button type="button" class="round" data-scroll="-1" aria-label="Prethodne fotografije">&larr;</button>
+        <button type="button" class="round" data-scroll="1" aria-label="Sljedeće fotografije">&rarr;</button>
+      </div>
+    </div>
+    <div class="strip" id="strip" tabindex="0">
+      <figure><img src="img/start.jpg" alt="Start drugog memorijala snimljen iz zraka" loading="lazy"><figcaption>10:00, start</figcaption></figure>
+      <figure><img src="img/osmijeh.jpg" alt="Trkačica sa startnim brojem 003 na stazi" loading="lazy"><figcaption>Prvi krugovi</figcaption></figure>
+      <figure><img src="img/staza.jpg" alt="Trkač sam na stazi, iza njega Mostar i brda" loading="lazy"><figcaption>Staza i Mostar</figcaption></figure>
+      <figure><img src="img/srce.jpg" alt="Trkačica rukama pravi srce" loading="lazy"><figcaption>Za Đemu</figcaption></figure>
+      <figure><img src="img/sanus.jpg" alt="Ekipa Sanus Motus ispod startnog luka" loading="lazy"><figcaption>Sanus Motus</figcaption></figure>
+      <figure><img src="img/dvojica.jpg" alt="Dva trkača zajedno na stazi" loading="lazy"><figcaption>Krug po krug</figcaption></figure>
+      <figure><img src="img/medalja.jpg" alt="Medalja drugog memorijala" loading="lazy"><figcaption>Medalja 2026.</figcaption></figure>
+      <figure><img src="img/ekipa.jpg" alt="Trkači se zajedno slikaju na stazi" loading="lazy"><figcaption>Ekipa iz Sarajeva</figcaption></figure>
+      <figure><img src="img/grupa.jpg" alt="Zajednička fotografija svih trkača ispod luka" loading="lazy"><figcaption>Svi zajedno</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- ============ BROJKE ============ -->
+  <section class="section section-tint">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Rezultati 2026.</p>
+        <h2 class="h2">2. memorijal u brojkama</h2>
+      </div>
+      <dl class="numbers">
+        <div><dt>države</dt><dd>4</dd></div>
+        <div><dt>finishera</dt><dd>92</dd></div>
+        <div><dt>kilometara ukupno</dt><dd>2501</dd></div>
+        <div><dt>krugova ukupno</dt><dd>7146</dd></div>
+      </dl>
+      <div class="records">
+        <div class="record">
+          <span class="record-tag">Rekord staze · žene</span>
+          <b>67,50 km</b>
+          <span>Irma Kristić, AK Puls</span>
+        </div>
+        <div class="record">
+          <span class="record-tag">1. memorijal · 2025.</span>
+          <b>70+ km</b>
+          <span>Feđa Klarić, pobjednik</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ĐEMO ============ -->
+  <section class="section" id="djemo">
+    <div class="wrap djemo">
+      <figure class="djemo-photo">
+        <img src="img/demo.jpg" alt="Trkač u majici s natpisom ĐEMO i Đeminom fotografijom" loading="lazy">
+        <figcaption>Trkači i danas nose majice s Đeminim likom.</figcaption>
+      </figure>
+      <div class="djemo-text">
+        <p class="kicker">Za sugrađanina i velikog prijatelja</p>
+        <h2 class="h2">Ko je bio Đemo?</h2>
+        <p class="lead">Đemal Kasumović, kojeg su svi zvali Đemo, bio je Mostarac koji je volio sport, a najviše trčanje.</p>
+        <p>Grad ga pamti po akcijama koje je pokretao sam. Godinama je čistio trim stazu Trimuša na Bijelom brijegu, da bi svi koji tamo trče i šetaju imali uređenu stazu. Volio je duge relacije, pa je trčao i od Mostara do Konjica.</p>
+        <p>Preminuo je u februaru 2024. Prijatelji i trkačka zajednica Mostara već naredne zime pokrenuli su memorijal. Izabrali su ultramaraton jer je Đemo volio duge kilometre.</p>
+        <ol class="years">
+          <li><b>2025.</b><span>1. memorijal, više od 70 trkača iz cijele BiH</span></li>
+          <li><b>2026.</b><span>2. memorijal, 92 finishera iz 4 države</span></li>
+          <li class="now"><b>2027.</b><span>3. memorijal, subota, 6. februar</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ INFO ============ -->
+  <section class="section section-tint" id="info">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Informacije</p>
+        <h2 class="h2">Sve na jednom mjestu</h2>
+      </div>
+      <div class="info">
+        <dl class="info-list">
+          <div><dt>Datum</dt><dd>Subota, 6. februar 2027.</dd></div>
+          <div><dt>Vrijeme</dt><dd>Start 10:00, kraj 16:00</dd></div>
+          <div><dt>Mjesto</dt><dd>Sportski tereni Univerziteta „Džemal Bijedić“, atletska staza, Mostar</dd></div>
+          <div><dt>Kotizacija</dt><dd>Besplatno</dd></div>
+          <div><dt>Startni paket</dt><dd>Startni broj s čipom, medalja, okrepa</dd></div>
+          <div><dt>Mjerenje</dt><dd>Elektronski čip, krugovi uživo na semaforu uz stazu</dd></div>
+          <div><dt>Uvjet</dt><dd>Najmanje 18 godina na dan utrke</dd></div>
+          <div><dt>Limit</dt><dd>100 učesnika, zatim lista čekanja</dd></div>
+        </dl>
+        <div class="map">
+          <iframe title="Mapa: Univerzitet „Džemal Bijedić“, Mostar" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+            src="https://www.google.com/maps?q=Univerzitet+D%C5%BEemal+Bijedi%C4%87+Mostar&output=embed"></iframe>
+          <a class="map-link" href="https://maps.google.com/?q=Univerzitet+D%C5%BEemal+Bijedi%C4%87+Mostar" target="_blank" rel="noopener">Otvori u Google Maps</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRIJAVA ============ -->
+  <section class="section section-navy" id="prijava">
+    <div class="wrap signup">
+      <div class="signup-side">
+        <p class="kicker kicker-y">Prijava</p>
+        <h2 class="h2 h2-light">Uzmi svoj<br>startni broj</h2>
+        <p class="signup-lead">Prijava traje manje od minute. Potvrdu dobijaš na e-mail.</p>
+        <div class="bib bib-live" aria-hidden="true">
+          <i class="pin"></i><i class="pin"></i><i class="pin"></i><i class="pin"></i>
+          <div class="bib-head">
+            <small>3. memorijal</small>
+            <strong>Đemal Kasumović</strong>
+            <span>Ultramaraton <em>6 sati</em></span>
+          </div>
+          <div class="bib-num" data-bib-num>001</div>
+          <div class="bib-name" id="bib-name">Tvoje ime</div>
+          <div class="bib-chip"><span></span><b id="bib-club">Mostar</b></div>
+        </div>
+      </div>
+
+      <form class="form" id="form" novalidate>
+        <div class="field">
+          <label for="ime">Ime i prezime</label>
+          <input id="ime" name="ime" required autocomplete="name" maxlength="80">
+        </div>
+        <div class="row">
+          <fieldset class="field">
+            <legend>Spol</legend>
+            <div class="seg">
+              <label><input type="radio" id="spol-m" name="spol" value="M" required><span>Muški</span></label>
+              <label><input type="radio" id="spol-z" name="spol" value="Ž"><span>Ženski</span></label>
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="godiste">Godina rođenja</label>
+            <input id="godiste" name="godiste" required inputmode="numeric" maxlength="4" placeholder="npr. 1988">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="grad">Grad</label>
+            <input id="grad" name="grad" required autocomplete="address-level2" maxlength="60">
+          </div>
+          <div class="field">
+            <label for="drzava">Država</label>
+            <input id="drzava" name="drzava" required autocomplete="country-name" value="Bosna i Hercegovina" maxlength="60" list="drzave">
+            <datalist id="drzave">
+              <option value="Bosna i Hercegovina"></option><option value="Hrvatska"></option><option value="Srbija"></option>
+              <option value="Crna Gora"></option><option value="Slovenija"></option><option value="Sjeverna Makedonija"></option>
+            </datalist>
+          </div>
+        </div>
+        <div class="field">
+          <label for="klub">Klub <span class="opt">nije obavezno</span></label>
+          <input id="klub" name="klub" maxlength="80" placeholder="Ostavi prazno ako trčiš rekreativno">
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="email">E-mail</label>
+            <input id="email" name="email" type="email" required autocomplete="email" maxlength="100">
+          </div>
+          <div class="field">
+            <label for="telefon">Telefon</label>
+            <input id="telefon" name="telefon" type="tel" required autocomplete="tel" maxlength="30" placeholder="+387 …">
+          </div>
+        </div>
+        <div class="hp" aria-hidden="true"><label for="website">Web</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+
+        <label class="check" for="saglasnost">
+          <input type="checkbox" id="saglasnost" name="saglasnost" required>
+          <span>Na dan utrke imam najmanje 18 godina i učestvujem na vlastitu odgovornost. Prihvatam <a href="#pitanja">pravila utrke</a> i slažem se da se moje ime, grad i klub objave na startnoj listi i u rezultatima.</span>
+        </label>
+
+        <button class="btn btn-lg btn-block" type="submit" id="submit">Pošalji prijavu</button>
+        <p class="form-msg" id="form-msg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ LISTA ============ -->
+  <section class="section" id="lista">
+    <div class="wrap">
+      <div class="section-head section-head-row">
+        <div>
+          <p class="kicker">Startna lista</p>
+          <h2 class="h2">Prijavljeni trkači</h2>
+        </div>
+        <p class="muted" id="list-count">Lista se osvježava nakon svake prijave.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="list">
+          <thead><tr><th scope="col">Br.</th><th scope="col">Ime i prezime</th><th scope="col">Grad</th><th scope="col">Klub</th></tr></thead>
+          <tbody id="list-body"><tr><td colspan="4" class="empty">Učitavam listu…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PITANJA ============ -->
+  <section class="section section-tint" id="pitanja">
+    <div class="wrap faq-wrap">
+      <div class="section-head">
+        <p class="kicker">Pravila i pitanja</p>
+        <h2 class="h2">Prije nego se prijaviš</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Kako se određuje pobjednik?</summary>
+          <p>Pobjeđuje onaj ko za 6 sati pretrči najviše kilometara. Proglašavaju se najbolji u muškoj i ženskoj konkurenciji. Medalju dobija svako ko završi utrku.</p>
+        </details>
+        <details>
+          <summary>Moram li trčati svih 6 sati?</summary>
+          <p>Ne moraš. Možeš hodati, odmarati se i jesti na okrepi. Računa se svaki krug, i pretrčan i prehodan. Ako odustaneš ranije, javi se sudijama. Tvoj rezultat je udaljenost koju si prešao do tada.</p>
+        </details>
+        <details>
+          <summary>Ko se može prijaviti?</summary>
+          <p>Svi koji na dan utrke imaju najmanje 18 godina, rekreativci i trkači iz klubova, iz BiH i inostranstva.</p>
+        </details>
+        <details>
+          <summary>Šta ako se ne mogu pojaviti?</summary>
+          <p>Javi nam se što prije na memorijal.djemalkasumovic@gmail.com. Tvoje mjesto dobija prvi trkač s liste čekanja.</p>
+        </details>
+        <details>
+          <summary>Gdje preuzimam startni broj?</summary>
+          <p>Na dan utrke, pored staze, od 08:30 do 09:30. Ponesi lični dokument.</p>
+        </details>
+        <details>
+          <summary>Šta ima na okrepi?</summary>
+          <p>Okrepna stanica je uz stazu i radi svih 6 sati. Na njoj su voda, izotonik, voće i slane grickalice.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <p class="footer-title">Đemal Kasumović</p>
+      <p>3. memorijal · ultramaraton 6 sati<br>Mostar, 6. 2. 2027.</p>
+    </div>
+    <div>
+      <h3>Organizator</h3>
+      <p><a href="https://www.ssgm.ba" target="_blank" rel="noopener">Sportski savez Grada Mostara</a></p>
+      <h3>Partner</h3>
+      <p>Grad Mostar</p>
+    </div>
+    <div>
+      <h3>Kontakt</h3>
+      <p><a href="mailto:memorijal.djemalkasumovic@gmail.com">memorijal.djemalkasumovic@gmail.com</a></p>
+      <p><a href="https://www.instagram.com/memorijal_djemal_kasumovic/" target="_blank" rel="noopener">@memorijal_djemal_kasumovic</a></p>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">Za sugrađanina i velikog prijatelja.</div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

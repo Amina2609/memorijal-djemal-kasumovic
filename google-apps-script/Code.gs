@@ -1,0 +1,131 @@
+/**
+ * Prijave za 3. Memorijal Đemal Kasumović
+ * Google Apps Script backend: sprema prijave u Google Sheet,
+ * broji mjesta, vodi listu čekanja i šalje potvrdu e-mailom.
+ *
+ * Postavljanje: vidi UPUTE.md
+ */
+
+const CAPACITY = 100;
+const SHEET_NAME = "Prijave";
+const ORGANIZER_EMAIL = "memorijal.djemalkasumovic@gmail.com";
+const HEADERS = ["Vrijeme prijave", "Status", "Ime i prezime", "Spol", "Godina rođenja",
+                 "Grad", "Država", "Klub", "E-mail", "Telefon"];
+// Statusi: "Prijavljen", "Lista čekanja", "Odjavljen" (Odjavljen upisujete ručno u Sheetu)
+
+function getSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+    sh.appendRow(HEADERS);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold").setBackground("#0b1a45").setFontColor("#ffffff");
+  }
+  return sh;
+}
+
+function rows_() {
+  const sh = getSheet_();
+  const n = sh.getLastRow() - 1;
+  return n > 0 ? sh.getRange(2, 1, n, HEADERS.length).getValues() : [];
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// Sprječava da neko upiše formulu u Sheet (npr. "=IMPORTXML(...)")
+function clean_(v, max) {
+  let s = String(v == null ? "" : v).trim().slice(0, max || 100);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return s;
+}
+
+function summary_() {
+  const all = rows_();
+  const registered = all.filter(r => r[1] === "Prijavljen");
+  const waiting = all.filter(r => r[1] === "Lista čekanja");
+  return {
+    count: registered.length,
+    waitlist: waiting.length,
+    capacity: CAPACITY,
+    // javna lista: samo ime, grad, država i klub (bez e-maila, telefona i godine)
+    list: registered.map(r => ({ ime: r[2], grad: r[5], drzava: r[6], klub: r[7] }))
+  };
+}
+
+function doGet() {
+  return json_(summary_());
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const d = JSON.parse(e.postData.contents || "{}");
+
+    // zamka za botove
+    if (d.website) return json_({ ok: true, status: "Prijavljen", position: 0 });
+
+    const required = ["ime", "spol", "godiste", "grad", "drzava", "email", "telefon"];
+    for (const k of required) {
+      if (!String(d[k] || "").trim()) return json_({ ok: false, error: "missing", message: "Popuni sva obavezna polja." });
+    }
+    const email = String(d.email).trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json_({ ok: false, error: "email", message: "E-mail adresa nije ispravna." });
+    if (["M", "Ž"].indexOf(d.spol) === -1) return json_({ ok: false, error: "spol", message: "Odaberi spol." });
+
+    const all = rows_();
+    const dup = all.some(r => String(r[8]).toLowerCase() === email && r[1] !== "Odjavljen");
+    if (dup) return json_({ ok: false, error: "duplicate" });
+
+    const registered = all.filter(r => r[1] === "Prijavljen").length;
+    const waiting = all.filter(r => r[1] === "Lista čekanja").length;
+    const status = registered < CAPACITY ? "Prijavljen" : "Lista čekanja";
+    const position = status === "Prijavljen" ? registered + 1 : waiting + 1;
+
+    getSheet_().appendRow([
+      new Date(), status, clean_(d.ime, 80), d.spol, clean_(d.godiste, 4),
+      clean_(d.grad, 60), clean_(d.drzava, 60), clean_(d.klub, 80), clean_(email, 100), clean_(d.telefon, 30)
+    ]);
+
+    try { sendConfirmation_(email, String(d.ime).trim(), status, position); } catch (err) { console.error(err); }
+
+    return json_({ ok: true, status: status, position: position });
+  } catch (err) {
+    console.error(err);
+    return json_({ ok: false, error: "server", message: "Greška na serveru. Pokušaj ponovo." });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function sendConfirmation_(email, ime, status, position) {
+  const wait = status === "Lista čekanja";
+  const subject = wait
+    ? "Lista čekanja – 3. Memorijal Đemal Kasumović"
+    : "Prijava potvrđena – 3. Memorijal Đemal Kasumović";
+  const body = wait
+    ? `Pozdrav ${ime},\n\nsvih ${CAPACITY} mjesta je popunjeno, pa si na listi čekanja pod brojem ${position}.\n` +
+      `Ako se neko odjavi, javit ćemo ti se redom prijave.\n\n`
+    : `Pozdrav ${ime},\n\ntvoja prijava za 3. Memorijal Đemal Kasumović je zaprimljena. Tvoj redni broj prijave je ${position}.\n\n` +
+      `ULTRAMARATON 6 SATI\nSubota, 6. 2. 2027. · start u 10:00\nAtletska staza Univerziteta „Džemal Bijedić“, Mostar\n\n` +
+      `Startni broj s čipom preuzimaš na dan utrke od 08:30 do 09:30.\n` +
+      `Ako se ne možeš pojaviti, odgovori na ovaj e-mail da tvoje mjesto damo nekome s liste čekanja.\n\n`;
+  const html = (body + `Vidimo se na stazi!\nOrganizacioni odbor\nSportski savez Grada Mostara\n` +
+                `Instagram: @memorijal_djemal_kasumovic`).replace(/\n/g, "<br>");
+  MailApp.sendEmail({
+    to: email,
+    subject: subject,
+    htmlBody: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#111729">${html}</div>`,
+    name: "Memorijal Đemal Kasumović",
+    replyTo: ORGANIZER_EMAIL
+  });
+}
+
+/** Pokreni jednom ručno (Run → setup) da se napravi list i odobre dozvole. */
+function setup() {
+  getSheet_();
+  MailApp.getRemainingDailyQuota();
+}
