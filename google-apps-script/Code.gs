@@ -10,8 +10,9 @@ const CAPACITY = 100;
 const SHEET_NAME = "Prijave";
 const ORGANIZER_EMAIL = "memorijal.djemalkasumovic@gmail.com";
 const HEADERS = ["Vrijeme prijave", "Status", "Ime i prezime", "Spol", "Godina rođenja",
-                 "Grad", "Država", "Klub", "E-mail", "Telefon", "Startni broj"];
+                 "Grad", "Država", "Klub", "E-mail", "Telefon", "Startni broj", "Broj poslan mailom"];
 const COL_BROJ = 11; // kolona K: startni broj
+const COL_MAIL = 12; // kolona L: "da" kad je trkač dobio mail sa svojim brojem
 // Ukupno CAPACITY (100) mjesta. Brojevi 1–RESERVED (001–010) su organizatorovi:
 // nikad se ne izvlače, organizator ih ručno upisuje u tabelu (npr. trkačima s liste čekanja).
 // Online prijave izvlače nasumičan slobodan broj od RESERVED+1 do CAPACITY (011–100),
@@ -44,7 +45,7 @@ function getSheet_() {
     sh.appendRow(HEADERS);
     sh.setFrozenRows(1);
   }
-  if (sh.getRange(1, COL_BROJ).getValue() === "") sh.getRange(1, COL_BROJ).setValue(HEADERS[COL_BROJ - 1]);
+  HEADERS.forEach((h, i) => { if (sh.getRange(1, i + 1).getValue() === "") sh.getRange(1, i + 1).setValue(h); });
   sh.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold").setBackground("#0a1a4a").setFontColor("#ffffff");
   return sh;
 }
@@ -149,7 +150,7 @@ function doPost(e) {
 
     sh.appendRow([
       new Date(), status, clean_(d.ime, 80), d.spol, clean_(d.godiste, 4),
-      clean_(d.grad, 60), clean_(d.drzava, 60), clean_(d.klub, 80), clean_(email, 100), clean_(d.telefon, 30), ""
+      clean_(d.grad, 60), clean_(d.drzava, 60), clean_(d.klub, 80), clean_(email, 100), clean_(d.telefon, 30), "", ""
     ]);
     let broj = "";
     if (status === "Prijavljen") {
@@ -157,7 +158,10 @@ function doPost(e) {
       broj = pad3_(after[after.length - 1][COL_BROJ - 1]);
     }
 
-    try { sendConfirmation_(email, String(d.ime).trim(), status, position, broj); } catch (err) { console.error(err); }
+    try {
+      sendConfirmation_(email, String(d.ime).trim(), status, position, broj);
+      if (broj) sh.getRange(sh.getLastRow(), COL_MAIL).setValue("da");
+    } catch (err) { console.error(err); }
 
     return json_({ ok: true, status: status, position: position, broj: broj });
   } catch (err) {
@@ -188,6 +192,34 @@ function sendConfirmation_(email, ime, status, position, broj) {
     name: "Memorijal Đemal Kasumović",
     replyTo: ORGANIZER_EMAIL
   });
+}
+
+/**
+ * Pokreni ručno (Run → posaljiBrojeve):
+ * svakom "Prijavljen" bez broja izvuče broj, pa pošalje mail sa startnim brojem
+ * svima kojima još nije poslan (kolona L prazna). Sigurno za pokretanje više puta.
+ * Koristi i nakon što nekoga prebaciš s liste čekanja u "Prijavljen".
+ */
+function posaljiBrojeve() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = getSheet_();
+    const all = assignNumbers_(sh, rows_());
+    let sent = 0;
+    all.forEach((r, i) => {
+      if (r[1] !== "Prijavljen" || !r[COL_BROJ - 1] || r[COL_MAIL - 1] === "da") return;
+      const email = String(r[8]).trim();
+      if (!email) return;
+      sendConfirmation_(email, String(r[2]).trim(), "Prijavljen", 0, pad3_(r[COL_BROJ - 1]));
+      sh.getRange(i + 2, COL_MAIL).setValue("da");
+      sent++;
+      console.log("Poslano: " + r[2] + " – broj " + pad3_(r[COL_BROJ - 1]));
+    });
+    console.log("Ukupno poslano mailova: " + sent);
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /** Pokreni jednom ručno (Run → setup) da se napravi list i odobre dozvole. */
