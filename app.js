@@ -3,6 +3,10 @@
 //  (vidi UPUTE.md, korak 2). Dok je prazno, obrazac radi u probnom načinu.
 // =====================================================================
 const SCRIPT_URL = "";
+// Privremeno: dok SCRIPT_URL nije postavljen, prijave stižu e-mailom preko FormSubmit.co.
+// Prva prijava pošalje mail za aktivaciju na ovu adresu; nakon klika na "Activate" sve prijave stižu kao e-mail.
+const EMAIL_MODE_TO = "memorijal.djemalkasumovic@gmail.com";
+const EMAIL_MODE = !SCRIPT_URL && !!EMAIL_MODE_TO;
 const CAPACITY = 100;
 const RACE_START = new Date("2027-02-06T10:00:00+01:00");
 
@@ -76,6 +80,16 @@ function renderList(list) {
 }
 
 async function loadStats() {
+  if (EMAIL_MODE) {
+    // bez baze nema brojača ni javne liste: prikaži samo ukupan broj mjesta
+    $("#count-label").textContent = "Ukupno mjesta";
+    $$("[data-count]").forEach((el) => (el.textContent = "100"));
+    $$("[data-meter]").forEach((el) => (el.parentElement.hidden = true));
+    $$(".led-sm i, .led-sm b:last-child").forEach((el) => (el.hidden = true));
+    $(".hero-spots").innerHTML = "<b>100</b> mjesta · prijava besplatna";
+    $("#lista").hidden = true; $("#nav-lista").hidden = true;
+    return;
+  }
   if (!SCRIPT_URL) {
     renderCount(0, 0);
     $("#list-body").innerHTML = `<tr><td colspan="4" class="empty">Startna lista će se pojaviti kad stignu prve prijave.</td></tr>`;
@@ -138,6 +152,7 @@ form.addEventListener("submit", async (e) => {
     email: form.email.value.trim(), telefon: form.telefon.value.trim(), website: form.website.value,
   };
 
+  if (EMAIL_MODE) { await submitByEmail(data); return; }
   if (!SCRIPT_URL) { setMsg("Prijave se otvaraju danas, 1. decembra. Pokušaj ponovo za nekoliko sati.", "warn"); return; }
 
   btn.disabled = true; btn.textContent = "Šaljem prijavu…"; setMsg("");
@@ -169,3 +184,42 @@ form.addEventListener("submit", async (e) => {
     if (document.body.contains(btn)) { btn.disabled = false; btn.textContent = "Pošalji prijavu"; }
   }
 });
+
+// ---------- privremene prijave e-mailom (FormSubmit.co) ----------
+async function submitByEmail(data) {
+  if (data.website) return;
+  btn.disabled = true; btn.textContent = "Šaljem prijavu…"; setMsg("");
+  try {
+    const res = await fetch("https://formsubmit.co/ajax/" + EMAIL_MODE_TO, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        _subject: "Nova prijava: " + data.ime + " (" + data.grad + ")",
+        _template: "table",
+        _captcha: "false",
+        _replyto: data.email,
+        _autoresponse: "Pozdrav " + data.ime + ", tvoja prijava za 3. Memorijal Đemal Kasumović (ultramaraton 6 sati, subota 6. 2. 2027., start u 10:00, atletska staza Univerziteta „Džemal Bijedić“, Mostar) je zaprimljena. Startni broj s čipom preuzimaš na dan utrke od 09:00. Ako se ne možeš pojaviti, odgovori na ovaj e-mail. Vidimo se na stazi!",
+        "Ime i prezime": data.ime, "Spol": data.spol, "Godina rođenja": data.godiste,
+        "Grad": data.grad, "Država": data.drzava, "Klub": data.klub || "–",
+        email: data.email, "Telefon": data.telefon,
+      }),
+    });
+    const out = await res.json().catch(() => ({}));
+    if (res.ok && String(out.success) === "true") {
+      form.innerHTML = `
+        <div class="success">
+          <p class="big">Vidimo se na startu</p>
+          <span class="num">Prijava zaprimljena</span>
+          <p>Hvala, ${esc(data.ime)}! Potvrdu smo poslali na <b>${esc(data.email)}</b>. Ako je ne vidiš, pogledaj u spam.</p>
+          <p>Podijeli utrku s ekipom i prati novosti na
+            <a href="https://www.instagram.com/memorijal_djemal_kasumovic/" target="_blank" rel="noopener">Instagramu</a>.</p>
+        </div>`;
+    } else {
+      setMsg("Prijava nije poslana. Pokušaj ponovo za par minuta ili piši na " + EMAIL_MODE_TO + ".", "err");
+    }
+  } catch (err) {
+    setMsg("Prijava nije poslana zbog problema s vezom. Pokušaj ponovo ili piši na " + EMAIL_MODE_TO + ".", "err");
+  } finally {
+    if (document.body.contains(btn)) { btn.disabled = false; btn.textContent = "Pošalji prijavu"; }
+  }
+}
