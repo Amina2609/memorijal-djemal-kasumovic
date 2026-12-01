@@ -149,11 +149,13 @@ function renderList(list) {
   }
   $("#list-count").textContent = `${list.length} od ${CAPACITY} prijavljenih`;
   takenNumbers = new Set(list.map((r) => Number(r.broj)).filter(Boolean));
-  body.innerHTML = list.map((r, i) => {
+  // najnovija prijava na vrhu; redni broj ostaje broj prijave
+  const shown = list.map((r, i) => ({ ...r, n: i + 1 })).reverse();
+  body.innerHTML = shown.map((r) => {
     const place = esc(r.grad) + (r.drzava && r.drzava !== "Bosna i Hercegovina" ? ", " + esc(r.drzava) : "");
-    return `<tr><td>${esc(r.broj) || pad(i + 1, 3)}</td><td>${esc(r.ime)}</td><td>${place}</td><td>${esc(r.klub) || "–"}</td></tr>`;
+    return `<tr><td>${esc(r.broj) || pad(r.n, 3)}</td><td>${esc(r.ime)}</td><td>${place}</td><td>${esc(r.klub) || "–"}</td></tr>`;
   }).join("");
-  allRows = [...body.querySelectorAll("tr")].map((tr, i) => ({ tr, text: fold([list[i].ime, list[i].grad, list[i].drzava, list[i].klub].join(" ")) }));
+  allRows = [...body.querySelectorAll("tr")].map((tr, i) => ({ tr, text: fold([shown[i].ime, shown[i].grad, shown[i].drzava, shown[i].klub].join(" ")) }));
   renderOrigin(list);
   filterList();
 }
