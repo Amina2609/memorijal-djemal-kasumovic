@@ -53,11 +53,7 @@ strip.addEventListener("keydown", (e) => {
 
 // ---------- brojač mjesta, startni broj, lista ----------
 let registered = 0;
-// Zaštita: stara skripta (bez polja "full") ne zna za 10 rezervisanih brojeva,
-// pa stranica sama zatvara online prijave na CAPACITY - RESERVED (90).
-let onlineClosed = false;
 function renderCount(count, waitlist, full) {
-  if (full === undefined && count >= CAPACITY - RESERVED) { full = true; onlineClosed = true; }
   registered = count;
   const left = full ? 0 : Math.max(0, CAPACITY - count);
   $$("[data-left]").forEach((el) => (el.textContent = left));
@@ -65,11 +61,7 @@ function renderCount(count, waitlist, full) {
   $$("[data-meter]").forEach((el) => (el.style.width = Math.min(100, (count / CAPACITY) * 100) + "%"));
   if (left === 0) { stopShuffle(); $$("[data-bib-num]").forEach((el) => (el.textContent = "–––")); }
   const spots = $(".hero-spots");
-  if (onlineClosed) {
-    spots.innerHTML = "<b>Online mjesta su popunjena.</b> Lista čekanja otvara se uskoro.";
-    $("#submit").textContent = "Online prijave su zatvorene";
-    $("#submit").disabled = true;
-  } else if (left === 0) {
+  if (left === 0) {
     spots.innerHTML = "<b>Popunjeno.</b> Prijave idu na listu čekanja.";
     $("#submit").textContent = "Prijavi se na listu čekanja";
   }
@@ -180,10 +172,6 @@ form.addEventListener("submit", async (e) => {
     email: form.email.value.trim(), telefon: form.telefon.value.trim(), website: form.website.value,
   };
 
-  if (onlineClosed) {
-    setMsg("Sva online mjesta su popunjena. Lista čekanja otvara se uskoro, prati nas na Instagramu.", "warn");
-    return;
-  }
   if (EMAIL_MODE) { await submitByEmail(data); return; }
   if (!SCRIPT_URL) { setMsg("Prijave se otvaraju danas, 1. decembra. Pokušaj ponovo za nekoliko sati.", "warn"); return; }
 
