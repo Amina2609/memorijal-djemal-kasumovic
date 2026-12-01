@@ -8,6 +8,7 @@
 
 ## Korak 1 – Google Sheet (5 minuta)
 1. Prijavite se na Google račun **memorijal.djemalkasumovic@gmail.com**.
+   (Ako Sheets ne radi: otvorite script.google.com → New project, zalijepite kod i nastavite od koraka 5. Skripta sama napravi tabelu „Prijave 2027“ u Google Driveu.)
 2. Napravite novi Google Sheet, nazovite ga npr. „Prijave 2027“.
 3. U Sheetu: **Extensions → Apps Script**.
 4. Obrišite postojeći kod i zalijepite cijeli sadržaj datoteke `Code.gs`. Spremite (ikona diskete).

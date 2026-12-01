@@ -13,14 +13,29 @@ const HEADERS = ["Vrijeme prijave", "Status", "Ime i prezime", "Spol", "Godina r
                  "Grad", "Država", "Klub", "E-mail", "Telefon"];
 // Statusi: "Prijavljen", "Lista čekanja", "Odjavljen" (Odjavljen upisujete ručno u Sheetu)
 
+// Radi i kad je skripta otvorena iz Sheeta (Extensions → Apps Script)
+// i kad je napravljena direktno na script.google.com: tada sama napravi tabelu.
+function getSpreadsheet_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty("SHEET_ID");
+  if (id) return SpreadsheetApp.openById(id);
+  let ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) {
+    ss = SpreadsheetApp.create("Prijave 2027 – Memorijal Đemal Kasumović");
+    ss.getSheets()[0].setName(SHEET_NAME);
+  }
+  props.setProperty("SHEET_ID", ss.getId());
+  return ss;
+}
+
 function getSheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getSpreadsheet_();
   let sh = ss.getSheetByName(SHEET_NAME);
-  if (!sh) {
-    sh = ss.insertSheet(SHEET_NAME);
+  if (!sh) sh = ss.insertSheet(SHEET_NAME);
+  if (sh.getLastRow() === 0) {
     sh.appendRow(HEADERS);
     sh.setFrozenRows(1);
-    sh.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold").setBackground("#0b1a45").setFontColor("#ffffff");
+    sh.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold").setBackground("#0a1a4a").setFontColor("#ffffff");
   }
   return sh;
 }
@@ -128,4 +143,5 @@ function sendConfirmation_(email, ime, status, position) {
 function setup() {
   getSheet_();
   MailApp.getRemainingDailyQuota();
+  console.log("Tabela s prijavama: " + getSpreadsheet_().getUrl());
 }
