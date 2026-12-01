@@ -194,8 +194,8 @@
   <section class="section" id="djemo">
     <div class="wrap djemo">
       <figure class="djemo-photo">
-        <img src="img/demo-portret.jpg" alt="Trkač u majici s natpisom ĐEMO i Đeminom fotografijom pokazuje medalju" loading="lazy">
-        <figcaption>Trkači i danas nose majice s Đeminim likom.</figcaption>
+        <img src="img/djemo-kasumovic.jpg" alt="Đemal Kasumović Đemo sa startnim brojem 404 na jednoj od mostarskih utrka" loading="lazy">
+        <figcaption>Đemal Kasumović Đemo</figcaption>
       </figure>
       <div class="djemo-text">
         <p class="kicker">Za sugrađanina i velikog prijatelja</p>
@@ -326,6 +326,22 @@
           <h2 class="h2">Prijavljeni trkači</h2>
         </div>
         <p class="muted" id="list-count">Lista se osvježava nakon svake prijave.</p>
+      </div>
+      <div class="origin" id="origin" hidden>
+        <h3 class="origin-title">Odakle dolaze trkači</h3>
+        <dl class="origin-numbers">
+          <div><dd id="o-runners">0</dd><dt>trkača</dt></div>
+          <div><dd id="o-cities">0</dd><dt>gradova</dt></div>
+          <div><dd id="o-countries">0</dd><dt>države</dt></div>
+          <div><dd id="o-clubs">0</dd><dt>klubova</dt></div>
+        </dl>
+        <ol class="origin-bars" id="o-bars"></ol>
+      </div>
+      <div class="list-tools">
+        <label class="search" for="list-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input type="search" id="list-search" placeholder="Pronađi trkača, grad ili klub" autocomplete="off">
+        </label>
       </div>
       <div class="table-wrap">
         <table class="list">

@@ -62,7 +62,10 @@ function renderCount(count, waitlist, full) {
   if (left === 0) { stopShuffle(); $$("[data-bib-num]").forEach((el) => (el.textContent = "–––")); }
   const spots = $(".hero-spots");
   if (left === 0) {
-    spots.innerHTML = "<b>Popunjeno.</b> Prijave idu na listu čekanja.";
+    document.body.classList.add("is-full");
+    $$(".hero-bib .bib-name").forEach((el) => (el.textContent = "Lista čekanja je otvorena"));
+    spots.innerHTML = "<b>Popunjeno!</b> Prijavi se na listu čekanja.";
+    $(".hero-cta .btn").textContent = "Lista čekanja";
     $("#submit").textContent = "Prijavi se na listu čekanja";
   }
 }
@@ -85,6 +88,59 @@ function startShuffle() {
 }
 startShuffle();
 
+// ---------- odakle dolaze trkači + pretraga ----------
+const fold = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().trim();
+const titleCase = (s) => s.trim().toLowerCase().replace(/(^|[\s-])\S/g, (m) => m.toUpperCase());
+function topNames(values) {
+  // grupiše "Citluk" i "Čitluk", prikazuje najčešći oblik imena
+  const groups = new Map();
+  values.filter((v) => String(v || "").trim()).forEach((v) => {
+    const k = fold(v);
+    if (!groups.has(k)) groups.set(k, new Map());
+    const g = groups.get(k); const name = titleCase(String(v));
+    g.set(name, (g.get(name) || 0) + 1);
+  });
+  return [...groups.values()].map((g) => {
+    const names = [...g.entries()].sort((a, b) => b[1] - a[1] || (b[0].length - a[0].length));
+    return { name: names[0][0], count: names.reduce((s, x) => s + x[1], 0) };
+  }).sort((a, b) => b.count - a.count);
+}
+function renderOrigin(list) {
+  const box = $("#origin");
+  if (!list || list.length < 3) { box.hidden = true; return; }
+  const cities = topNames(list.map((r) => r.grad));
+  const countries = topNames(list.map((r) => r.drzava));
+  const clubs = topNames(list.map((r) => r.klub));
+  // bosanski oblici: 1 grad, 2–4 grada, 5+ gradova
+  const form = (n, one, few, many) => { const d = n % 10, h = n % 100; return d === 1 && h !== 11 ? one : d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many; };
+  const setNum = (id, n, words) => { $(id).textContent = n; $(id).nextElementSibling.textContent = form(n, ...words); };
+  setNum("#o-runners", list.length, ["trkač", "trkača", "trkača"]);
+  setNum("#o-cities", cities.length, ["grad", "grada", "gradova"]);
+  setNum("#o-countries", countries.length, ["država", "države", "država"]);
+  setNum("#o-clubs", clubs.length, ["klub", "kluba", "klubova"]);
+  const max = cities[0].count;
+  const top = cities.slice(0, 6);
+  const rest = cities.slice(6).reduce((s, c) => s + c.count, 0);
+  if (rest) top.push({ name: "Ostali gradovi", count: rest, other: true });
+  $("#o-bars").innerHTML = top.map((c) =>
+    `<li${c.other ? ' class="other"' : ""}><span class="o-name">${esc(c.name)}</span><span class="o-bar"><i style="width:${Math.max(4, (c.count / max) * 100)}%"></i></span><b>${c.count}</b></li>`
+  ).join("");
+  box.hidden = false;
+}
+let allRows = [];
+function filterList() {
+  const q = fold($("#list-search").value);
+  let shown = 0;
+  allRows.forEach(({ tr, text }) => { const hit = !q || text.includes(q); tr.hidden = !hit; if (hit) shown++; });
+  let none = $("#list-none");
+  if (!shown && q) {
+    if (!none) { none = document.createElement("tr"); none.id = "list-none"; none.innerHTML = '<td colspan="4" class="empty"></td>'; $("#list-body").appendChild(none); }
+    none.firstChild.textContent = "Nema trkača koji odgovara pretrazi.";
+    none.hidden = false;
+  } else if (none) none.hidden = true;
+}
+$("#list-search").addEventListener("input", filterList);
+
 function renderList(list) {
   const body = $("#list-body");
   if (!list || !list.length) {
@@ -97,6 +153,9 @@ function renderList(list) {
     const place = esc(r.grad) + (r.drzava && r.drzava !== "Bosna i Hercegovina" ? ", " + esc(r.drzava) : "");
     return `<tr><td>${esc(r.broj) || pad(i + 1, 3)}</td><td>${esc(r.ime)}</td><td>${place}</td><td>${esc(r.klub) || "–"}</td></tr>`;
   }).join("");
+  allRows = [...body.querySelectorAll("tr")].map((tr, i) => ({ tr, text: fold([list[i].ime, list[i].grad, list[i].drzava, list[i].klub].join(" ")) }));
+  renderOrigin(list);
+  filterList();
 }
 
 async function loadStats() {
