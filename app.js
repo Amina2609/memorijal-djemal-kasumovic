@@ -8,6 +8,8 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby0-pdbvMyQhGeZ5VBut
 const EMAIL_MODE_TO = ""; // rezerva: upiši mail memorijala da prijave idu e-mailom (bez brojača i liste)
 const EMAIL_MODE = !SCRIPT_URL && !!EMAIL_MODE_TO;
 const CAPACITY = 100;
+// Prijave (i lista čekanja) zatvorene: stavi false da se ponovo otvore
+const REGISTRATION_CLOSED = true;
 const RESERVED = 10; // brojevi 001–010 su organizatorovi, online se izvlače 011–100
 const RACE_START = new Date("2027-02-06T10:00:00+01:00");
 
@@ -54,6 +56,13 @@ strip.addEventListener("keydown", (e) => {
 // ---------- brojač mjesta, startni broj, lista ----------
 let registered = 0;
 function renderCount(count, waitlist, full) {
+  if (REGISTRATION_CLOSED) {
+    registered = count;
+    $$("[data-count]").forEach((el) => (el.textContent = pad(count, 3)));
+    $$("[data-meter]").forEach((el) => (el.style.width = Math.min(100, (count / CAPACITY) * 100) + "%"));
+    closeRegistration();
+    return;
+  }
   registered = count;
   const left = full ? 0 : Math.max(0, CAPACITY - count);
   $$("[data-left]").forEach((el) => (el.textContent = left));
@@ -187,6 +196,37 @@ async function loadStats() {
 }
 loadStats();
 
+// ---------- prijave zatvorene ----------
+function closeRegistration() {
+  document.body.classList.add("is-full");
+  stopShuffle();
+  $$("[data-bib-num]").forEach((el) => (el.textContent = "–––"));
+  $$(".hero-bib .bib-name").forEach((el) => (el.textContent = "Vidimo se 6. februara"));
+  const spots = $(".hero-spots");
+  if (spots) spots.innerHTML = "<b>Prijave su zatvorene.</b> Svih 100 mjesta je popunjeno.";
+  const heroBtn = $(".hero-cta .btn");
+  if (heroBtn) { heroBtn.textContent = "Startna lista"; heroBtn.href = "#lista"; }
+  const navBtn = $(".nav-links a.btn");
+  if (navBtn) { navBtn.textContent = "Startna lista"; navBtn.href = "#lista"; }
+  const lead = $(".signup-lead");
+  if (lead) lead.textContent = "Vidimo se u subotu, 6. februara, u 10:00.";
+  const h = $("#prijava .h2");
+  if (h) h.innerHTML = "Vidimo se<br>na startu";
+  $$(".bib-live").forEach((el) => (el.hidden = true));
+  const f = $("#form");
+  if (f && !f.dataset.closed) {
+    f.dataset.closed = "1";
+    f.innerHTML = `
+      <div class="success">
+        <p class="big">Prijave su zatvorene</p>
+        <span class="num">100 / 100</span>
+        <p>Svih 100 mjesta je popunjeno, a prijave i lista čekanja su zatvorene. Hvala svima na odzivu!</p>
+        <p>Pogledaj <a href="#lista">startnu listu</a> i prati novosti na
+          <a href="https://www.instagram.com/memorijal_djemal_kasumovic/" target="_blank" rel="noopener">Instagramu</a>.</p>
+      </div>`;
+  }
+}
+
 // ---------- obrazac ----------
 const form = $("#form");
 const msg = $("#form-msg");
@@ -305,3 +345,6 @@ async function submitByEmail(data) {
     if (document.body.contains(btn)) { btn.disabled = false; btn.textContent = "Pošalji prijavu"; }
   }
 }
+
+// zatvaranje prijava na kraju, nakon što su svi događaji postavljeni
+if (REGISTRATION_CLOSED) closeRegistration();
