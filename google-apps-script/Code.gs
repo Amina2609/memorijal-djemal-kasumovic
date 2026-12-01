@@ -10,7 +10,13 @@ const CAPACITY = 100;
 const SHEET_NAME = "Prijave";
 const ORGANIZER_EMAIL = "memorijal.djemalkasumovic@gmail.com";
 const HEADERS = ["Vrijeme prijave", "Status", "Ime i prezime", "Spol", "Godina rođenja",
-                 "Grad", "Država", "Klub", "E-mail", "Telefon"];
+                 "Grad", "Država", "Klub", "E-mail", "Telefon", "Startni broj"];
+const COL_BROJ = 11; // kolona K: startni broj
+// Brojevi 1–RESERVED su organizatorovi: nikad se ne izvlače, upisuju se ručno u tabelu.
+// Trkači s tim brojevima ne troše javnih CAPACITY mjesta.
+// Javne prijave izvlače nasumičan slobodan broj od RESERVED+1 do RESERVED+CAPACITY (011–110).
+const RESERVED = 10;
+const isReserved_ = (r) => { const n = Number(r[COL_BROJ - 1]); return n >= 1 && n <= RESERVED; };
 // Statusi: "Prijavljen", "Lista čekanja", "Odjavljen" (Odjavljen upisujete ručno u Sheetu)
 
 // Radi i kad je skripta otvorena iz Sheeta (Extensions → Apps Script)
@@ -35,8 +41,9 @@ function getSheet_() {
   if (sh.getLastRow() === 0) {
     sh.appendRow(HEADERS);
     sh.setFrozenRows(1);
-    sh.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold").setBackground("#0a1a4a").setFontColor("#ffffff");
   }
+  if (sh.getRange(1, COL_BROJ).getValue() === "") sh.getRange(1, COL_BROJ).setValue(HEADERS[COL_BROJ - 1]);
+  sh.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold").setBackground("#0a1a4a").setFontColor("#ffffff");
   return sh;
 }
 
@@ -57,21 +64,57 @@ function clean_(v, max) {
   return s;
 }
 
-function summary_() {
-  const all = rows_();
+const pad3_ = (n) => ("00" + n).slice(-3);
+
+// Svaki "Prijavljen" bez važećeg broja (nova prijava, prebačen s liste čekanja,
+// ili broj koji već ima neko drugi) dobije nasumičan slobodan broj.
+// Brojevi odjavljenih se oslobađaju.
+function assignNumbers_(sh, all) {
+  const taken = new Set();
+  const need = [];
+  all.forEach((r, i) => {
+    if (r[1] !== "Prijavljen") return;
+    const n = Number(r[COL_BROJ - 1]);
+    if (n >= 1 && n <= RESERVED + CAPACITY && !taken.has(n)) taken.add(n);
+    else need.push(i);
+  });
+  need.forEach((i) => {
+    const free = [];
+    for (let n = RESERVED + 1; n <= RESERVED + CAPACITY; n++) if (!taken.has(n)) free.push(n);
+    if (!free.length) return;
+    const n = free[Math.floor(Math.random() * free.length)];
+    taken.add(n);
+    all[i][COL_BROJ - 1] = n;
+    sh.getRange(i + 2, COL_BROJ).setValue(n);
+  });
+  return all;
+}
+
+function summary_(all) {
   const registered = all.filter(r => r[1] === "Prijavljen");
   const waiting = all.filter(r => r[1] === "Lista čekanja");
   return {
-    count: registered.length,
+    count: registered.filter(r => !isReserved_(r)).length,
     waitlist: waiting.length,
     capacity: CAPACITY,
-    // javna lista: samo ime, grad, država i klub (bez e-maila, telefona i godine)
-    list: registered.map(r => ({ ime: r[2], grad: r[5], drzava: r[6], klub: r[7] }))
+    // javna lista: startni broj, ime, grad, država i klub (bez e-maila, telefona i godine)
+    list: registered
+      .map(r => ({ broj: Number(r[COL_BROJ - 1]) || 0, ime: r[2], grad: r[5], drzava: r[6], klub: r[7] }))
+      .sort((a, b) => a.broj - b.broj)
+      .map(x => Object.assign(x, { broj: x.broj ? pad3_(x.broj) : "" }))
   };
 }
 
 function doGet() {
-  return json_(summary_());
+  const lock = LockService.getScriptLock();
+  const locked = lock.tryLock(5000);
+  try {
+    const all = rows_();
+    if (locked) assignNumbers_(getSheet_(), all);
+    return json_(summary_(all));
+  } finally {
+    if (locked) lock.releaseLock();
+  }
 }
 
 function doPost(e) {
@@ -91,23 +134,29 @@ function doPost(e) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json_({ ok: false, error: "email", message: "E-mail adresa nije ispravna." });
     if (["M", "Ž"].indexOf(d.spol) === -1) return json_({ ok: false, error: "spol", message: "Odaberi spol." });
 
-    const all = rows_();
+    const sh = getSheet_();
+    const all = assignNumbers_(sh, rows_());
     const dup = all.some(r => String(r[8]).toLowerCase() === email && r[1] !== "Odjavljen");
     if (dup) return json_({ ok: false, error: "duplicate" });
 
-    const registered = all.filter(r => r[1] === "Prijavljen").length;
+    const registered = all.filter(r => r[1] === "Prijavljen" && !isReserved_(r)).length;
     const waiting = all.filter(r => r[1] === "Lista čekanja").length;
     const status = registered < CAPACITY ? "Prijavljen" : "Lista čekanja";
     const position = status === "Prijavljen" ? registered + 1 : waiting + 1;
 
-    getSheet_().appendRow([
+    sh.appendRow([
       new Date(), status, clean_(d.ime, 80), d.spol, clean_(d.godiste, 4),
-      clean_(d.grad, 60), clean_(d.drzava, 60), clean_(d.klub, 80), clean_(email, 100), clean_(d.telefon, 30)
+      clean_(d.grad, 60), clean_(d.drzava, 60), clean_(d.klub, 80), clean_(email, 100), clean_(d.telefon, 30), ""
     ]);
+    let broj = "";
+    if (status === "Prijavljen") {
+      const after = assignNumbers_(sh, rows_());
+      broj = pad3_(after[after.length - 1][COL_BROJ - 1]);
+    }
 
-    try { sendConfirmation_(email, String(d.ime).trim(), status, position); } catch (err) { console.error(err); }
+    try { sendConfirmation_(email, String(d.ime).trim(), status, position, broj); } catch (err) { console.error(err); }
 
-    return json_({ ok: true, status: status, position: position });
+    return json_({ ok: true, status: status, position: position, broj: broj });
   } catch (err) {
     console.error(err);
     return json_({ ok: false, error: "server", message: "Greška na serveru. Pokušaj ponovo." });
@@ -116,7 +165,7 @@ function doPost(e) {
   }
 }
 
-function sendConfirmation_(email, ime, status, position) {
+function sendConfirmation_(email, ime, status, position, broj) {
   const wait = status === "Lista čekanja";
   const subject = wait
     ? "Lista čekanja – 3. Memorijal Đemal Kasumović"
@@ -124,7 +173,7 @@ function sendConfirmation_(email, ime, status, position) {
   const body = wait
     ? `Pozdrav ${ime},\n\nsvih ${CAPACITY} mjesta je popunjeno, pa si na listi čekanja pod brojem ${position}.\n` +
       `Ako se neko odjavi, javit ćemo ti se redom prijave.\n\n`
-    : `Pozdrav ${ime},\n\ntvoja prijava za 3. Memorijal Đemal Kasumović je zaprimljena. Tvoj redni broj prijave je ${position}.\n\n` +
+    : `Pozdrav ${ime},\n\ntvoja prijava za 3. Memorijal Đemal Kasumović je zaprimljena. Tvoj startni broj je ${broj}.\n\n` +
       `ULTRAMARATON 6 SATI\nSubota, 6. 2. 2027. · start u 10:00\nAtletska staza Univerziteta „Džemal Bijedić“, Mostar\n\n` +
       `Startni broj s čipom preuzimaš na dan utrke od 09:00. Brifing je u 09:45, start u 10:00.\n` +
       `Ako se ne možeš pojaviti, javi organizatoru porukom ili na mail memorijal.djemalkasumovic@gmail.com.\n\n`;

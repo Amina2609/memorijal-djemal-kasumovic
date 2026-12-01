@@ -8,6 +8,7 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby0-pdbvMyQhGeZ5VBut
 const EMAIL_MODE_TO = ""; // rezerva: upiši mail memorijala da prijave idu e-mailom (bez brojača i liste)
 const EMAIL_MODE = !SCRIPT_URL && !!EMAIL_MODE_TO;
 const CAPACITY = 100;
+const RESERVED = 10; // brojevi 001–010 su organizatorovi, javno se izvlače 011–110
 const RACE_START = new Date("2027-02-06T10:00:00+01:00");
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -58,13 +59,31 @@ function renderCount(count, waitlist) {
   $$("[data-left]").forEach((el) => (el.textContent = left));
   $$("[data-count]").forEach((el) => (el.textContent = pad(count, 3)));
   $$("[data-meter]").forEach((el) => (el.style.width = Math.min(100, (count / CAPACITY) * 100) + "%"));
-  $$("[data-bib-num]").forEach((el) => (el.textContent = left > 0 ? pad(count + 1, 3) : "W" + pad((waitlist || 0) + 1, 2)));
+  if (left === 0) { stopShuffle(); $$("[data-bib-num]").forEach((el) => (el.textContent = "–––")); }
   const spots = $(".hero-spots");
   if (left === 0) {
     spots.innerHTML = "<b>Popunjeno.</b> Prijave idu na listu čekanja.";
     $("#submit").textContent = "Prijavi se na listu čekanja";
   }
 }
+
+// ---------- nasumični startni broj: na brojevima se vrte slobodni brojevi ----------
+let takenNumbers = new Set();
+let shuffleTimer = null;
+function randomFree() {
+  const free = [];
+  for (let n = RESERVED + 1; n <= RESERVED + CAPACITY; n++) if (!takenNumbers.has(n)) free.push(n);
+  return free.length ? free[Math.floor(Math.random() * free.length)] : null;
+}
+function shuffleOnce() {
+  $$("[data-bib-num]:not([data-fixed])").forEach((el) => { const n = randomFree(); if (n) el.textContent = pad(n, 3); });
+}
+function stopShuffle() { clearInterval(shuffleTimer); shuffleTimer = null; }
+function startShuffle() {
+  shuffleOnce();
+  if (!shuffleTimer && !matchMedia("(prefers-reduced-motion: reduce)").matches) shuffleTimer = setInterval(shuffleOnce, 1600);
+}
+startShuffle();
 
 function renderList(list) {
   const body = $("#list-body");
@@ -73,9 +92,10 @@ function renderList(list) {
     return;
   }
   $("#list-count").textContent = `${list.length} od ${CAPACITY} prijavljenih`;
+  takenNumbers = new Set(list.map((r) => Number(r.broj)).filter(Boolean));
   body.innerHTML = list.map((r, i) => {
     const place = esc(r.grad) + (r.drzava && r.drzava !== "Bosna i Hercegovina" ? ", " + esc(r.drzava) : "");
-    return `<tr><td>${pad(i + 1, 3)}</td><td>${esc(r.ime)}</td><td>${place}</td><td>${esc(r.klub) || "–"}</td></tr>`;
+    return `<tr><td>${esc(r.broj) || "–"}</td><td>${esc(r.ime)}</td><td>${place}</td><td>${esc(r.klub) || "–"}</td></tr>`;
   }).join("");
 }
 
@@ -165,13 +185,14 @@ form.addEventListener("submit", async (e) => {
       form.innerHTML = `
         <div class="success">
           <p class="big">${wait ? "Na listi si čekanja" : "Vidimo se na startu"}</p>
-          <span class="num">${wait ? "Lista čekanja " + out.position : "Prijava " + pad(out.position, 3)}</span>
+          <span class="num">${wait ? "Lista čekanja " + out.position : out.broj ? "Tvoj startni broj: " + esc(out.broj) : "Prijava " + pad(out.position, 3)}</span>
           <p>${wait
             ? "Svih 100 mjesta je popunjeno. Javit ćemo ti se e-mailom ako se oslobodi mjesto."
             : "Prijava je zaprimljena. Potvrdu smo poslali na <b>" + esc(data.email) + "</b>. Ako je ne vidiš, pogledaj u spam."}</p>
           <p>Podijeli utrku s ekipom i prati novosti na
             <a href="https://www.instagram.com/memorijal_djemal_kasumovic/" target="_blank" rel="noopener">Instagramu</a>.</p>
         </div>`;
+      if (out.broj) $$(".bib-live [data-bib-num]").forEach((el) => { el.dataset.fixed = "1"; el.textContent = out.broj; });
       loadStats();
     } else if (out.error === "duplicate") {
       setMsg("S ovom e-mail adresom već postoji prijava.", "warn");
