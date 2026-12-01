@@ -5,7 +5,7 @@
 const SCRIPT_URL = "";
 // Privremeno: dok SCRIPT_URL nije postavljen, prijave stižu e-mailom preko FormSubmit.co.
 // Prva prijava pošalje mail za aktivaciju na ovu adresu; nakon klika na "Activate" sve prijave stižu kao e-mail.
-const EMAIL_MODE_TO = "memorijal.djemalkasumovic@gmail.com";
+const EMAIL_MODE_TO = ""; // rezerva: upiši mail memorijala da prijave idu e-mailom (bez brojača i liste)
 const EMAIL_MODE = !SCRIPT_URL && !!EMAIL_MODE_TO;
 const CAPACITY = 100;
 const RACE_START = new Date("2027-02-06T10:00:00+01:00");
