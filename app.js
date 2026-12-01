@@ -138,7 +138,7 @@ form.addEventListener("submit", async (e) => {
     email: form.email.value.trim(), telefon: form.telefon.value.trim(), website: form.website.value,
   };
 
-  if (!SCRIPT_URL) { setMsg("Probni način: obrazac još nije povezan s Google Sheetom.", "warn"); return; }
+  if (!SCRIPT_URL) { setMsg("Prijave se otvaraju danas, 1. decembra. Pokušaj ponovo za nekoliko sati.", "warn"); return; }
 
   btn.disabled = true; btn.textContent = "Šaljem prijavu…"; setMsg("");
   try {

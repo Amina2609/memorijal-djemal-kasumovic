@@ -39,3 +39,10 @@ Svaka izmjena na GitHubu automatski se objavi za ~30 sekundi.
 - Javna lista na stranici prikazuje samo ime, grad, državu i klub – e-mail, telefon i godište ostaju privatni.
 - Gmail limit: ~100 automatskih e-mailova dnevno (dovoljno za 100 mjesta).
 - Ista e-mail adresa ne može se prijaviti dvaput.
+
+## Grafike za mreže
+- `promo/objava-prijave-otvorene.jpg` – Instagram/Facebook objava (1080×1350)
+- `promo/story-prijave-otvorene.jpg` – Instagram/Facebook story (1080×1920)
+- `img/og-image.jpg` – slika koja se prikaže kad se link podijeli (1200×630)
+
+Ako Vercel adresa nije `memorijal-djemal-kasumovic.vercel.app`, promijenite je u `index.html` (redovi `og:url` i `og:image`).
