@@ -2,7 +2,7 @@
 //  POSTAVKE: ovdje zalijepi URL Google Apps Script web aplikacije
 //  (vidi UPUTE.md, korak 2). Dok je prazno, obrazac radi u probnom načinu.
 // =====================================================================
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby0-pdbvMyQhGeZ5VButpjBtMpapt7P5cVmad78Y3b4wVQlddFq-Qx_DJlfbtK98Jm-4A/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby01oPeHFQnzZE7a3TDIJPXtl_-wFMS7Rh5wVmxqS3E2hrs9VVwIrQD6ppvxFRXiEUgXw/exec";
 // Privremeno: dok SCRIPT_URL nije postavljen, prijave stižu e-mailom preko FormSubmit.co.
 // Prva prijava pošalje mail za aktivaciju na ovu adresu; nakon klika na "Activate" sve prijave stižu kao e-mail.
 const EMAIL_MODE_TO = ""; // rezerva: upiši mail memorijala da prijave idu e-mailom (bez brojača i liste)
