@@ -8,7 +8,7 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby0-pdbvMyQhGeZ5VBut
 const EMAIL_MODE_TO = ""; // rezerva: upiši mail memorijala da prijave idu e-mailom (bez brojača i liste)
 const EMAIL_MODE = !SCRIPT_URL && !!EMAIL_MODE_TO;
 const CAPACITY = 100;
-const RESERVED = 10; // brojevi 001–010 su organizatorovi, javno se izvlače 011–110
+const RESERVED = 10; // brojevi 001–010 su organizatorovi, online se izvlače 011–100
 const RACE_START = new Date("2027-02-06T10:00:00+01:00");
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -53,9 +53,9 @@ strip.addEventListener("keydown", (e) => {
 
 // ---------- brojač mjesta, startni broj, lista ----------
 let registered = 0;
-function renderCount(count, waitlist) {
+function renderCount(count, waitlist, full) {
   registered = count;
-  const left = Math.max(0, CAPACITY - count);
+  const left = full ? 0 : Math.max(0, CAPACITY - count);
   $$("[data-left]").forEach((el) => (el.textContent = left));
   $$("[data-count]").forEach((el) => (el.textContent = pad(count, 3)));
   $$("[data-meter]").forEach((el) => (el.style.width = Math.min(100, (count / CAPACITY) * 100) + "%"));
@@ -72,7 +72,7 @@ let takenNumbers = new Set();
 let shuffleTimer = null;
 function randomFree() {
   const free = [];
-  for (let n = RESERVED + 1; n <= RESERVED + CAPACITY; n++) if (!takenNumbers.has(n)) free.push(n);
+  for (let n = RESERVED + 1; n <= CAPACITY; n++) if (!takenNumbers.has(n)) free.push(n);
   return free.length ? free[Math.floor(Math.random() * free.length)] : null;
 }
 function shuffleOnce() {
@@ -118,7 +118,7 @@ async function loadStats() {
   try {
     const res = await fetch(SCRIPT_URL + "?t=" + Date.now());
     const data = await res.json();
-    renderCount(data.count, data.waitlist);
+    renderCount(data.count, data.waitlist, data.full);
     renderList(data.list);
   } catch (e) {
     $("#list-body").innerHTML = `<tr><td colspan="4" class="empty">Lista se trenutno ne može učitati. Osvježi stranicu za minutu.</td></tr>`;

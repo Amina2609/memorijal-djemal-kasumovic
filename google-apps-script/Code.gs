@@ -12,10 +12,12 @@ const ORGANIZER_EMAIL = "memorijal.djemalkasumovic@gmail.com";
 const HEADERS = ["Vrijeme prijave", "Status", "Ime i prezime", "Spol", "Godina rođenja",
                  "Grad", "Država", "Klub", "E-mail", "Telefon", "Startni broj"];
 const COL_BROJ = 11; // kolona K: startni broj
-// Brojevi 1–RESERVED su organizatorovi: nikad se ne izvlače, upisuju se ručno u tabelu.
-// Trkači s tim brojevima ne troše javnih CAPACITY mjesta.
-// Javne prijave izvlače nasumičan slobodan broj od RESERVED+1 do RESERVED+CAPACITY (011–110).
+// Ukupno CAPACITY (100) mjesta. Brojevi 1–RESERVED (001–010) su organizatorovi:
+// nikad se ne izvlače, organizator ih ručno upisuje u tabelu (npr. trkačima s liste čekanja).
+// Online prijave izvlače nasumičan slobodan broj od RESERVED+1 do CAPACITY (011–100),
+// pa online ima CAPACITY - RESERVED (90) mjesta; nakon toga prijave idu na listu čekanja.
 const RESERVED = 10;
+const ONLINE_CAP = CAPACITY - RESERVED;
 const isReserved_ = (r) => { const n = Number(r[COL_BROJ - 1]); return n >= 1 && n <= RESERVED; };
 // Statusi: "Prijavljen", "Lista čekanja", "Odjavljen" (Odjavljen upisujete ručno u Sheetu)
 
@@ -75,12 +77,12 @@ function assignNumbers_(sh, all) {
   all.forEach((r, i) => {
     if (r[1] !== "Prijavljen") return;
     const n = Number(r[COL_BROJ - 1]);
-    if (n >= 1 && n <= RESERVED + CAPACITY && !taken.has(n)) taken.add(n);
+    if (n >= 1 && n <= CAPACITY && !taken.has(n)) taken.add(n);
     else need.push(i);
   });
   need.forEach((i) => {
     const free = [];
-    for (let n = RESERVED + 1; n <= RESERVED + CAPACITY; n++) if (!taken.has(n)) free.push(n);
+    for (let n = RESERVED + 1; n <= CAPACITY; n++) if (!taken.has(n)) free.push(n);
     if (!free.length) return;
     const n = free[Math.floor(Math.random() * free.length)];
     taken.add(n);
@@ -94,7 +96,8 @@ function summary_(all) {
   const registered = all.filter(r => r[1] === "Prijavljen");
   const waiting = all.filter(r => r[1] === "Lista čekanja");
   return {
-    count: registered.filter(r => !isReserved_(r)).length,
+    count: registered.length,
+    full: registered.filter(r => !isReserved_(r)).length >= ONLINE_CAP,
     waitlist: waiting.length,
     capacity: CAPACITY,
     // javna lista: startni broj, ime, grad, država i klub (bez e-maila, telefona i godine)
@@ -141,7 +144,7 @@ function doPost(e) {
 
     const registered = all.filter(r => r[1] === "Prijavljen" && !isReserved_(r)).length;
     const waiting = all.filter(r => r[1] === "Lista čekanja").length;
-    const status = registered < CAPACITY ? "Prijavljen" : "Lista čekanja";
+    const status = registered < ONLINE_CAP ? "Prijavljen" : "Lista čekanja";
     const position = status === "Prijavljen" ? registered + 1 : waiting + 1;
 
     sh.appendRow([
@@ -171,8 +174,8 @@ function sendConfirmation_(email, ime, status, position, broj) {
     ? "Lista čekanja – 3. Memorijal Đemal Kasumović"
     : "Prijava potvrđena – 3. Memorijal Đemal Kasumović";
   const body = wait
-    ? `Pozdrav ${ime},\n\nsvih ${CAPACITY} mjesta je popunjeno, pa si na listi čekanja pod brojem ${position}.\n` +
-      `Ako se neko odjavi, javit ćemo ti se redom prijave.\n\n`
+    ? `Pozdrav ${ime},\n\nsva mjesta za online prijavu su popunjena, pa si na listi čekanja pod brojem ${position}.\n` +
+      `Ako se oslobodi mjesto, javit ćemo ti se.\n\n`
     : `Pozdrav ${ime},\n\ntvoja prijava za 3. Memorijal Đemal Kasumović je zaprimljena. Tvoj startni broj je ${broj}.\n\n` +
       `ULTRAMARATON 6 SATI\nSubota, 6. 2. 2027. · start u 10:00\nAtletska staza Univerziteta „Džemal Bijedić“, Mostar\n\n` +
       `Startni broj s čipom preuzimaš na dan utrke od 09:00. Brifing je u 09:45, start u 10:00.\n` +
