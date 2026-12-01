@@ -95,7 +95,7 @@ function renderList(list) {
   takenNumbers = new Set(list.map((r) => Number(r.broj)).filter(Boolean));
   body.innerHTML = list.map((r, i) => {
     const place = esc(r.grad) + (r.drzava && r.drzava !== "Bosna i Hercegovina" ? ", " + esc(r.drzava) : "");
-    return `<tr><td>${esc(r.broj) || "–"}</td><td>${esc(r.ime)}</td><td>${place}</td><td>${esc(r.klub) || "–"}</td></tr>`;
+    return `<tr><td>${esc(r.broj) || pad(i + 1, 3)}</td><td>${esc(r.ime)}</td><td>${place}</td><td>${esc(r.klub) || "–"}</td></tr>`;
   }).join("");
 }
 
