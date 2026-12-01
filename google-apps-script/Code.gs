@@ -111,7 +111,7 @@ function sendConfirmation_(email, ime, status, position) {
       `Ako se neko odjavi, javit ćemo ti se redom prijave.\n\n`
     : `Pozdrav ${ime},\n\ntvoja prijava za 3. Memorijal Đemal Kasumović je zaprimljena. Tvoj redni broj prijave je ${position}.\n\n` +
       `ULTRAMARATON 6 SATI\nSubota, 6. 2. 2027. · start u 10:00\nAtletska staza Univerziteta „Džemal Bijedić“, Mostar\n\n` +
-      `Startni broj s čipom preuzimaš na dan utrke od 08:30 do 09:30.\n` +
+      `Startni broj s čipom preuzimaš na dan utrke od 09:00. Brifing je u 09:45, start u 10:00.\n` +
       `Ako se ne možeš pojaviti, odgovori na ovaj e-mail da tvoje mjesto damo nekome s liste čekanja.\n\n`;
   const html = (body + `Vidimo se na stazi!\nOrganizacioni odbor\nSportski savez Grada Mostara\n` +
                 `Instagram: @memorijal_djemal_kasumovic`).replace(/\n/g, "<br>");

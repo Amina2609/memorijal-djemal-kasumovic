@@ -113,7 +113,7 @@ function validate() {
     if (!el.value.trim() || !el.checkValidity()) { el.classList.add("invalid"); ok = false; }
   });
   const y = parseInt(form.godiste.value, 10);
-  if (!(y >= 1930 && y <= 2009)) { form.godiste.classList.add("invalid"); ok = false; }
+  if (!(y >= 1920 && y <= new Date().getFullYear())) { form.godiste.classList.add("invalid"); ok = false; }
   if (!form.spol.value) { $(".seg", form).classList.add("invalid"); ok = false; }
   if (!form.saglasnost.checked) { form.saglasnost.closest(".check").classList.add("invalid"); ok = false; }
   return ok;
@@ -127,7 +127,7 @@ form.addEventListener("input", (e) => {
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!validate()) {
-    setMsg("Popuni označena polja. Godina rođenja mora biti 2009. ili ranije.", "err");
+    setMsg("Popuni označena polja.", "err");
     $(".invalid", form)?.focus?.();
     return;
   }

@@ -183,7 +183,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .span-end { width: 14px; height: 14px; top: 16px; border-radius: 50%; background: var(--blue); padding: 0; }
 .ticks { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; }
 .ticks i { width: 0; font: 700 14px/1 var(--f-display); font-style: normal; color: var(--ink-soft); display: flex; justify-content: center; font-variant-numeric: tabular-nums; }
-.clock-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.clock-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
 .clock-list li { border-left: 3px solid var(--line); padding-left: 12px; color: var(--ink-soft); font-size: 15px; line-height: 1.35; }
 .clock-list li.hl { border-left-color: var(--yellow); color: var(--ink); }
 .clock-list time { display: block; font: 800 22px/1.1 var(--f-display); color: var(--navy); font-variant-numeric: tabular-nums; margin-bottom: 4px; }

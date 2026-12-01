@@ -107,17 +107,18 @@
 
       <div class="clock" aria-label="Tok dana">
         <div class="clock-axis">
-          <span class="span span-pick" style="--a:5.56%;--b:16.67%">Brojevi</span>
-          <span class="span span-race" style="--a:22.22%;--b:88.89%"><em>6 sati trčanja</em></span>
-          <span class="span span-end" style="--a:94.44%;--b:3%"></span>
-          <div class="ticks"><i>08</i><i>09</i><i>10</i><i>11</i><i>12</i><i>13</i><i>14</i><i>15</i><i>16</i><i>17</i></div>
+          <span class="span span-pick" style="--a:0%;--b:9.375%">Brojevi</span>
+          <span class="span span-race" style="--a:12.5%;--b:87.5%"><em>6 sati trčanja</em></span>
+          <span class="span span-end" style="--a:calc(90.625% - 7px);--b:3%"></span>
+          <div class="ticks"><i>09</i><i>10</i><i>11</i><i>12</i><i>13</i><i>14</i><i>15</i><i>16</i><i>17</i></div>
         </div>
         <ol class="clock-list">
-          <li><time>08:30–09:30</time>Preuzimanje startnih brojeva</li>
+          <li><time>09:00</time>Preuzimanje startnih brojeva</li>
           <li><time>09:45</time>Brifing trkača</li>
+          <li><time>09:55</time>Himna</li>
           <li class="hl"><time>10:00</time>Start</li>
           <li class="hl"><time>16:00</time>Kraj utrke</li>
-          <li><time>16:30</time>Proglašenje pobjednika</li>
+          <li><time>16:15</time>Proglašenje pobjednika</li>
         </ol>
       </div>
 
@@ -175,14 +176,14 @@
       </dl>
       <div class="records">
         <div class="record">
-          <span class="record-tag">Rekord staze · žene</span>
+          <span class="record-tag">Rekord staze · 2025.</span>
           <b>67,50 km</b>
           <span>Irma Kristić, AK Puls</span>
         </div>
         <div class="record">
-          <span class="record-tag">1. memorijal · 2025.</span>
-          <b>70+ km</b>
-          <span>Feđa Klarić, pobjednik</span>
+          <span class="record-tag">Pobjednik 2026.</span>
+          <b>Elmir Hasić</b>
+          <span>Rekord Irme Kristić ostaje neoboren</span>
         </div>
       </div>
     </div>
@@ -202,8 +203,8 @@
         <p>Grad ga pamti po akcijama koje je pokretao sam. Godinama je čistio trim stazu Trimuša na Bijelom brijegu, da bi svi koji tamo trče i šetaju imali uređenu stazu. Volio je duge relacije, pa je trčao i od Mostara do Konjica.</p>
         <p>Preminuo je u februaru 2024. Prijatelji i trkačka zajednica Mostara već naredne zime pokrenuli su memorijal. Izabrali su ultramaraton jer je Đemo volio duge kilometre.</p>
         <ol class="years">
-          <li><b>2025.</b><span>1. memorijal, više od 70 trkača iz cijele BiH</span></li>
-          <li><b>2026.</b><span>2. memorijal, 92 finishera iz 4 države</span></li>
+          <li><b>2025.</b><span>1. memorijal, više od 70 trkača iz cijele BiH, rekord staze Irme Kristić (67,50 km)</span></li>
+          <li><b>2026.</b><span>2. memorijal, 92 finishera iz 4 države, pobjednik Elmir Hasić</span></li>
           <li class="now"><b>2027.</b><span>3. memorijal, subota, 6. februar</span></li>
         </ol>
       </div>
@@ -225,7 +226,6 @@
           <div><dt>Kotizacija</dt><dd>Besplatno</dd></div>
           <div><dt>Startni paket</dt><dd>Startni broj s čipom, medalja, okrepa</dd></div>
           <div><dt>Mjerenje</dt><dd>Elektronski čip, krugovi uživo na semaforu uz stazu</dd></div>
-          <div><dt>Uvjet</dt><dd>Najmanje 18 godina na dan utrke</dd></div>
           <div><dt>Limit</dt><dd>100 učesnika, zatim lista čekanja</dd></div>
         </dl>
         <div class="map">
@@ -307,7 +307,7 @@
 
         <label class="check" for="saglasnost">
           <input type="checkbox" id="saglasnost" name="saglasnost" required>
-          <span>Na dan utrke imam najmanje 18 godina i učestvujem na vlastitu odgovornost. Prihvatam <a href="#pitanja">pravila utrke</a> i slažem se da se moje ime, grad i klub objave na startnoj listi i u rezultatima.</span>
+          <span>Učestvujem na vlastitu odgovornost. Prihvatam <a href="#pitanja">pravila utrke</a> i slažem se da se moje ime, grad i klub objave na startnoj listi i u rezultatima.</span>
         </label>
 
         <button class="btn btn-lg btn-block" type="submit" id="submit">Pošalji prijavu</button>
@@ -353,7 +353,7 @@
         </details>
         <details>
           <summary>Ko se može prijaviti?</summary>
-          <p>Svi koji na dan utrke imaju najmanje 18 godina, rekreativci i trkači iz klubova, iz BiH i inostranstva.</p>
+          <p>Svi, i rekreativci i trkači iz klubova, iz BiH i inostranstva. Kotizacija je besplatna, a broj mjesta je ograničen na 100.</p>
         </details>
         <details>
           <summary>Šta ako se ne mogu pojaviti?</summary>
@@ -361,7 +361,7 @@
         </details>
         <details>
           <summary>Gdje preuzimam startni broj?</summary>
-          <p>Na dan utrke, pored staze, od 08:30 do 09:30. Ponesi lični dokument.</p>
+          <p>Na dan utrke, pored staze, od 09:00. Brifing trkača je u 09:45, himna u 09:55, a start u 10:00.</p>
         </details>
         <details>
           <summary>Šta ima na okrepi?</summary>
