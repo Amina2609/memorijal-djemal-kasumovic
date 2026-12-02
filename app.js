@@ -9,7 +9,7 @@ const EMAIL_MODE_TO = ""; // rezerva: upiši mail memorijala da prijave idu e-ma
 const EMAIL_MODE = !SCRIPT_URL && !!EMAIL_MODE_TO;
 const CAPACITY = 100;
 // Prijave (i lista čekanja) zatvorene: stavi false da se ponovo otvore
-const REGISTRATION_CLOSED = true;
+const REGISTRATION_CLOSED = false;
 const RESERVED = 10; // brojevi 001–010 su organizatorovi, online se izvlače 011–100
 const RACE_START = new Date("2027-02-06T10:00:00+01:00");
 
